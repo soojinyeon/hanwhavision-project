@@ -14,8 +14,10 @@ jobs:
         include:
           - os: ubuntu-latest
             arch: linux_gcc_64
+            qt: '6.12.1'
           - os: windows-latest
             arch: win64_msvc2022_64
+            qt: '6.8.3'
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -28,7 +30,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.12.1'
+          version: ${{ matrix.qt }}
           arch: ${{ matrix.arch }}
           aqtversion: '>=3.3.0'
           setup-python: 'false'

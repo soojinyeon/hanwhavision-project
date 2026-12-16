@@ -52,6 +52,7 @@ jobs:
       - name: Build WebAssembly
         run: |
           QT_DIR=${{ runner.temp }}/Qt/6.12.1
+          chmod -R +x $QT_DIR/wasm_singlethread/bin $QT_DIR/gcc_64/bin $QT_DIR/gcc_64/libexec
           $QT_DIR/wasm_singlethread/bin/qt-cmake \
             -S minigame-project -B build-wasm \
             -DCMAKE_BUILD_TYPE=Release \

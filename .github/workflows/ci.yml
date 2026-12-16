@@ -11,16 +11,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            arch: linux_gcc_64
+          - os: windows-latest
+            arch: win64_msvc2022_64
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.1'
+          arch: ${{ matrix.arch }}
+          aqtversion: '>=3.3.0'
           cache: true
 
       - name: Configure

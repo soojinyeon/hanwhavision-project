@@ -1,0 +1,74 @@
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 5.0.5
+
+      - name: Install Qt (host)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          dir: ${{ runner.temp }}
+          cache: true
+
+      - name: Install Qt (WebAssembly)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          host: all_os
+          target: wasm
+          arch: wasm_singlethread
+          dir: ${{ runner.temp }}
+          cache: true
+
+      - name: Build WebAssembly
+        run: |
+          QT_DIR=${{ runner.temp }}/Qt/6.12.1
+          $QT_DIR/wasm_singlethread/bin/qt-cmake \
+            -S minigame-project -B build-wasm \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DQT_HOST_PATH=$QT_DIR/gcc_64
+          cmake --build build-wasm
+
+      - name: Collect files
+        run: |
+          mkdir -p _site/minigame-project
+          cp build-wasm/mini-game.js build-wasm/mini-game.wasm \
+             build-wasm/qtloader.js build-wasm/qtlogo.svg \
+             _site/minigame-project/
+          cp build-wasm/mini-game.html _site/minigame-project/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
